@@ -24,7 +24,7 @@ interface WeekPlan {
   tasks: PlanTask[]
 }
 
-type Tab = 'today' | 'plan' | 'targets'
+type Tab = 'today' | 'plan' | 'targets' | 'questions'
 
 const CATEGORIES = [
   { value: 'spark', label: 'Spark / Big Data' },
@@ -150,8 +150,103 @@ const WEEKLY_PLAN: WeekPlan[] = [
 const DAILY_ITEMS = [
   { id: 'leetcode', label: '1 LeetCode problem (medium, Java)', detail: '~45 min' },
   { id: 'java', label: '1 Java concept review (Collections, Streams, or concurrency)', detail: '~20 min' },
+  { id: 'concept', label: 'Answer today\'s concept question below (out loud, no notes)', detail: '~5 min' },
   { id: 'tracker', label: 'Update your tracker (add or complete a target)', detail: '~5 min' },
 ] as const
+
+interface TopQuestion {
+  id: string
+  question: string
+  category: 'java' | 'dsa' | 'system-design' | 'spark' | 'behavioral'
+  companies: string[]
+  approach: string
+}
+
+const QUESTION_CATEGORIES: Array<{ value: TopQuestion['category']; label: string }> = [
+  { value: 'java', label: 'Java' },
+  { value: 'dsa', label: 'DSA' },
+  { value: 'system-design', label: 'System Design' },
+  { value: 'spark', label: 'Spark' },
+  { value: 'behavioral', label: 'Behavioral' },
+]
+
+const TOP_QUESTIONS: TopQuestion[] = [
+  { id: 'q-01', question: 'How does HashMap work internally?', category: 'java', companies: ['Amazon', 'Google', 'Meta'], approach: 'Buckets, hash() and index calculation, collision handling, tree bins, and resizing. Mention load factor 0.75 and that Java 8+ converts long chains to red-black trees.' },
+  { id: 'q-02', question: 'Comparable vs Comparator?', category: 'java', companies: ['Amazon', 'Microsoft'], approach: 'Comparable puts the ordering in the class via compareTo; Comparator is external via compare and lets you have multiple orderings without changing the class.' },
+  { id: 'q-03', question: 'Why must equals() and hashCode() be overridden together?', category: 'java', companies: ['Google'], approach: 'Hash-based collections use hashCode to find the bucket and equals to find the key. Breaking the contract puts equal objects in different buckets, so lookups fail.' },
+  { id: 'q-04', question: 'Why is String immutable?', category: 'java', companies: ['Amazon', 'Google', 'Meta'], approach: 'Safety in shared constants and HashMap keys, thread safety, and the string pool. Mention the cost: new objects on modification, so StringBuilder for heavy concatenation.' },
+  { id: 'q-05', question: 'Checked vs unchecked exceptions?', category: 'java', companies: ['Microsoft', 'Amazon'], approach: 'Checked exceptions extend Exception and must be declared or caught; unchecked extend RuntimeException and are programming errors. Give a real example of each you have hit.' },
+  { id: 'q-06', question: 'final vs finally vs finalize?', category: 'java', companies: ['Microsoft'], approach: 'final prevents reassignment (or prevents overriding/overloading as relevant), finally runs after try/catch even on return, and finalize is deprecated and not reliable for cleanup.' },
+  { id: 'q-07', question: 'Stream vs a plain loop?', category: 'java', companies: ['Amazon'], approach: 'Streams express intent and compose well; loops are often clearer and faster for simple logic. Mention laziness, terminal operations, and that streams are not automatically parallel.' },
+  { id: 'q-08', question: 'ConcurrentHashMap vs Hashtable?', category: 'java', companies: ['Amazon', 'Uber'], approach: 'ConcurrentHashMap uses lock stripping per bin in Java 8+, allowing concurrent reads and writes without blocking the whole map; Hashtable synchronizes the whole map. Prefer the former.' },
+  { id: 'q-09', question: 'How does garbage collection work, and how do you find a memory leak?', category: 'java', companies: ['Amazon'], approach: 'Reachability from GC roots, a collector like G1 at a high level, then hunt leaks with heap dumps and object histograms: growing caches without eviction, static collections, unclosed resources.' },
+  { id: 'q-10', question: 'Interface vs abstract class, and what are default methods?', category: 'java', companies: ['Uber'], approach: 'Interfaces for contracts and multiple implementation; abstract classes for shared state and behavior. Default methods let interfaces add behavior without breaking implementors.' },
+  { id: 'q-11', question: 'ExecutorService and CompletableFuture basics for async work?', category: 'java', companies: ['Amazon'], approach: 'A thread pool with bounded tasks, futures for results, and CompletableFuture for composing async steps. Mention avoiding common pitfalls: unbounded pools, swallowing exceptions, and not shutting down.' },
+  { id: 'q-12', question: 'ArrayList vs LinkedList — when do you use each?', category: 'java', companies: ['Google'], approach: 'ArrayList gives fast random access and good iteration; LinkedList only wins for frequent insertion/removal in the middle, and in practice ArrayList usually wins due to cache locality.' },
+  { id: 'q-13', question: 'Two Sum — how do you go from brute force to the optimal solution?', category: 'dsa', companies: ['Amazon', 'Google', 'Meta'], approach: 'Brute force is O(n^2). A hash map of value to index gives O(n) time and O(n) space. Talk through the tradeoff and edge cases (duplicates, no solution).' },
+  { id: 'q-14', question: 'Valid parentheses?', category: 'dsa', companies: ['Google', 'Meta'], approach: 'Push opening brackets, pop and match on closing, and fail on mismatch or a non-empty stack at the end. O(n) time, O(n) space.' },
+  { id: 'q-15', question: 'Reverse a linked list (iterative and recursive)?', category: 'dsa', companies: ['Amazon', 'Microsoft'], approach: 'Track prev, current, and next, rewiring pointers one node at a time. Recursive version reverses the rest then fixes the links; discuss both space complexities.' },
+  { id: 'q-16', question: 'Longest substring without repeating characters?', category: 'dsa', companies: ['Amazon', 'Google'], approach: 'Sliding window with a map of last index. Move the left edge past the duplicate and track the max window length. O(n).' },
+  { id: 'q-17', question: 'Number of Islands — how do you traverse the grid?', category: 'dsa', companies: ['Amazon', 'Microsoft'], approach: 'DFS/BFS per unvisited land cell, marking visited in place or with a visited set, then count components. Mention recursion depth risk and BFS alternative.' },
+  { id: 'q-18', question: 'Design an LRU cache.', category: 'dsa', companies: ['Amazon', 'Google', 'Meta'], approach: 'HashMap for O(1) lookup plus a doubly linked list for ordering, so get/put are O(1). Explain the eviction policy and mention how you would implement the list nodes.' },
+  { id: 'q-19', question: 'Kth largest element — heap or quickselect?', category: 'dsa', companies: ['Google', 'Meta'], approach: 'A min-heap of size k is O(n log k) and simple; quickselect is average O(n) but worse in the worst case. Compare the two and when each fits.' },
+  { id: 'q-20', question: 'Merge intervals — what is the ordering step?', category: 'dsa', companies: ['Google', 'Amazon'], approach: 'Sort by start, then walk through merging when the next start is within the current end. Mention output shape and edge cases like touching intervals.' },
+  { id: 'q-21', question: 'Course Schedule — how do you detect a cycle?', category: 'dsa', companies: ['Amazon'], approach: 'Topological sort via DFS states (visiting/done) or Kahn\'s algorithm with indegrees. Explain why a cycle means the courses are impossible.' },
+  { id: 'q-22', question: 'Binary search on a rotated array / find peak element?', category: 'dsa', companies: ['Google'], approach: 'Modify the midpoint comparison to decide which half is sorted, then search there. For peak, compare neighbors and move toward the larger side. O(log n).' },
+  { id: 'q-23', question: 'Climbing stairs / House Robber — how do you set up the DP?', category: 'dsa', companies: ['Amazon', 'Microsoft'], approach: 'Define the state and recurrence, then choose bottom-up array or space-optimized variables. Walk through a small example by hand before coding.' },
+  { id: 'q-24', question: 'Design a URL shortener.', category: 'system-design', companies: ['Amazon', 'Google', 'Meta'], approach: 'Requirements first (read/write ratio, length, expiry), key generation (base62 counter or hash), storage and indexing, then caching and redirects. Mention collision handling.' },
+  { id: 'q-25', question: 'Design Twitter / a news feed — fan-out on write vs read?', category: 'system-design', companies: ['Amazon', 'Meta'], approach: 'Fan-out on write is fast reads but costly for celebrities; fan-out on read is cheap writes but slow reads. Discuss a hybrid and how you would cache feeds.' },
+  { id: 'q-26', question: 'Design a rate limiter — token bucket vs sliding window?', category: 'system-design', companies: ['Amazon', 'Google'], approach: 'Token bucket allows bursts with a steady refill; sliding window logs requests or uses counters per window. Discuss where state lives (client, gateway, distributed counters).' },
+  { id: 'q-27', question: 'Design a key-value store / consistent hashing?', category: 'system-design', companies: ['Google', 'Meta'], approach: 'Nodes, keys to nodes via consistent hashing, replication and quorum, and how rebalancing moves less data. Touch on partition and failure behavior.' },
+  { id: 'q-28', question: 'Design a real-time data pipeline: source to processing to sink.', category: 'system-design', companies: ['Amazon', 'Uber'], approach: 'Break it into ingestion, processing, and storage; discuss ordering, buffering, backpressure, exactly-once vs at-least-once, and monitoring lag. Tie it to Spark where relevant.' },
+  { id: 'q-29', question: 'What is CAP, and what do you actually choose in practice?', category: 'system-design', companies: ['Google', 'Amazon'], approach: 'During a partition you pick consistency or availability, not all three. In practice most systems tune consistency per operation and rely on replication plus quorums.' },
+  { id: 'q-30', question: 'Throughput vs latency — how do you measure and improve each?', category: 'system-design', companies: ['Amazon', 'Microsoft'], approach: 'Throughput is work per second, latency is time per request; p99 matters more than average. Improve with batching, caching, better indexes, and reducing queueing.' },
+  { id: 'q-31', question: 'Narrow vs wide transformations in Spark — what triggers a shuffle?', category: 'spark', companies: ['Amazon', 'Uber'], approach: 'Narrow transformations stay within a partition; wide ones (groupBy, join) require a shuffle. Explain why shuffles are expensive and how you reduce them.' },
+  { id: 'q-32', question: 'Driver vs executor roles, and what are Spark stages?', category: 'spark', companies: ['Amazon'], approach: 'The driver coordinates the DAG and schedules tasks; executors run tasks and hold data. Stages break at shuffles, and task failures trigger retries.' },
+  { id: 'q-33', question: 'How do partitioning and parallelism work, and what is data skew?', category: 'spark', companies: ['Amazon', 'Uber'], approach: 'Partitions map to parallel tasks; too few underutilizes the cluster, too many adds overhead. Skew is one hot key making one task slow; discuss salting or repartitioning.' },
+  { id: 'q-34', question: 'When would you use Spark instead of MapReduce or plain pandas?', category: 'spark', companies: ['Amazon'], approach: 'Spark for distributed, in-memory iterative work on large data with a rich API; MapReduce is simpler but disk-heavy; pandas for single-machine data that fits in memory.' },
+  { id: 'q-35', question: 'What do persist/caching and broadcast joins buy you?', category: 'spark', companies: ['Uber'], approach: 'Caching avoids recomputation across actions; a broadcast join ships a small table to every executor to avoid a large shuffle. Discuss when each is worth the memory cost.' },
+  { id: 'q-36', question: 'Window functions in Spark SQL: tumbling, sliding, session windows?', category: 'spark', companies: ['Amazon'], approach: 'Tumbling windows are non-overlapping and fixed; sliding overlap; session windows group by inactivity. Show the grouping key and what the output rows look like.' },
+  { id: 'q-37', question: 'Structured Streaming vs batch: what does exactly-once require?', category: 'spark', companies: ['Amazon', 'Uber'], approach: 'Streaming processes continuously with checkpoints and sinks that support idempotence or transactions. Exactly-once needs a consistent checkpoint plus a transactional or idempotent sink.' },
+  { id: 'q-38', question: 'Tell me about yourself in 60-90 seconds.', category: 'behavioral', companies: ['Amazon', 'Google', 'Meta'], approach: 'Present, past, future: current role and scope, the two or three experiences most relevant to this role, then why this company/role. Practice aloud and time it.' },
+  { id: 'q-39', question: 'Tell me about a disagreement with a teammate.', category: 'behavioral', companies: ['Amazon'], approach: 'STAR: the situation, your view, how you surfaced it, what you decided together, and the outcome. Pick a real example where you were not simply right.' },
+  { id: 'q-40', question: 'Tell me about a time you missed a deadline or failed.', category: 'behavioral', companies: ['Amazon'], approach: 'Own it clearly, explain the cause without excuses, the corrective action, and what you changed afterward. Keep it short and specific.' },
+  { id: 'q-41', question: 'Give an example of ownership in ambiguity.', category: 'behavioral', companies: ['Amazon'], approach: 'Show how you scoped an unclear problem, made a reasonable call, communicated it, and adapted. Tie the result to a measurable outcome if you have one.' },
+  { id: 'q-42', question: 'Why do you want to work here / why are you leaving?', category: 'behavioral', companies: ['Google', 'Meta'], approach: 'Connect your work to their scale or product specifically, and keep the exit reason about growth rather than complaining about a past employer.' },
+  { id: 'q-43', question: 'How do you structure a STAR answer so it lands in two minutes?', category: 'behavioral', companies: ['Amazon'], approach: 'One sentence for Situation, two for Task, then the actions you personally took, then the result with a number. Rehearse to cut context and keep the action largest.' },
+  { id: 'q-44', question: 'What is backpressure in a streaming pipeline, and how do you handle it?', category: 'spark', companies: ['Amazon', 'Uber'], approach: 'When consumers fall behind, the pipeline must slow producers or buffer/queue rather than drop data. Discuss bounded queues, rate limiting, and monitoring lag and throughput.' },
+]
+
+interface DailyConcept {
+  id: string
+  question: string
+  category: string
+  why: string
+}
+
+const DAILY_CONCEPTS: DailyConcept[] = [
+  { id: 'c-01', question: 'What actually happens when you put a key into a HashMap?', category: 'Java', why: 'Hashing to a bucket, collisions, and resizing come up constantly; be ready to draw it.' },
+  { id: 'c-02', question: 'When would you choose a Stream over a plain loop?', category: 'Java', why: 'Shows you understand intent, laziness, and performance tradeoffs instead of just syntax.' },
+  { id: 'c-03', question: 'Why is String immutable, and what does that cost?', category: 'Java', why: 'Connects to string pools, HashMap keys, and when to reach for StringBuilder.' },
+  { id: 'c-04', question: 'What is a checked exception, and when does the compiler force you to handle it?', category: 'Java', why: 'A classic quick question that separates people who memorized from people who know the design reason.' },
+  { id: 'c-05', question: 'How does garbage collection decide what is garbage?', category: 'Java', why: 'Reachability from roots is the core idea; mention a real collector like G1 at a high level.' },
+  { id: 'c-06', question: 'How does a sliding window solve the longest-substring problem?', category: 'DSA', why: 'Window reasoning carries over to many interview problems; be ready to code it from scratch.' },
+  { id: 'c-07', question: 'Why would a heap help you find the kth largest element?', category: 'DSA', why: 'Explains the O(n log k) choice and when quickselect would be better.' },
+  { id: 'c-08', question: 'How do you detect a cycle in a directed graph?', category: 'DSA', why: 'Topological sort and DFS states both come up in scheduling and dependency problems.' },
+  { id: 'c-09', question: 'What is the difference between a shallow and a deep copy?', category: 'Java', why: 'A common follow-up when you discuss objects, collections, and mutable state.' },
+  { id: 'c-10', question: 'What is backpressure in a streaming pipeline?', category: 'Spark / System Design', why: 'Ties together why a slow sink matters and what you do when consumers lag.' },
+  { id: 'c-11', question: 'Why does a shuffle make a Spark job slow?', category: 'Spark', why: 'Disk/network cost and partition balance; the foundation for most Spark performance questions.' },
+  { id: 'c-12', question: 'What is the difference between a narrow and a wide transformation?', category: 'Spark', why: 'Determines where stages break and when a shuffle happens — expect this early.' },
+  { id: 'c-13', question: 'How does partitioning affect parallelism in Spark?', category: 'Spark', why: 'More partitions is not always better; too many small tasks add overhead.' },
+  { id: 'c-14', question: 'What problem does consistent hashing solve?', category: 'System Design', why: 'Shows you understand rebalancing when nodes join or leave, not just hashing.' },
+  { id: 'c-15', question: 'Throughput vs latency: which do you optimize first, and why?', category: 'System Design', why: 'Interviewers want a reasoned answer about the user experience and the workload.' },
+  { id: 'c-16', question: 'Why is fan-out on write used for a news feed, and when is it a bad idea?', category: 'System Design', why: 'A signature system-design tradeoff; be ready to describe a hybrid.' },
+  { id: 'c-17', question: 'How does a token bucket rate limiter work?', category: 'System Design', why: 'Simple algorithm, but follow-ups cover distributed counters and burst behavior.' },
+  { id: 'c-18', question: 'Why must equals and hashCode stay consistent?', category: 'Java', why: 'Directly tests whether you understand collections, not just the method signatures.' },
+  { id: 'c-19', question: 'What is the difference between a process and a thread?', category: 'Java', why: 'Foundational for concurrency; follow-ups touch shared memory and locks.' },
+  { id: 'c-20', question: 'How do you make an event-driven pipeline step idempotent?', category: 'Spark / System Design', why: 'Retries and at-least-once delivery are common; idempotency keys or upserts are the usual answer.' },
+  { id: 'c-21', question: 'How do you structure a STAR answer so it lands in two minutes?', category: 'Behavioral', why: 'Practice the shape now so it is automatic when you are under pressure in an interview.' },
+]
 
 const dateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -172,6 +267,20 @@ function priorityRank(priority: string) {
   return 3
 }
 
+function pickDailyConcept(weekTitle: string, day: number): DailyConcept {
+  const title = weekTitle.toLowerCase()
+  let category: string | null = null
+  if (title.includes('spark')) category = 'Spark'
+  else if (title.includes('system design')) category = 'System Design'
+  else if (title.includes('behavioral')) category = 'Behavioral'
+  else if (title.includes('java')) category = 'Java'
+  else if (title.includes('dsa')) category = 'DSA'
+
+  const pool = category ? DAILY_CONCEPTS.filter((c) => c.category === category) : DAILY_CONCEPTS
+  if (pool.length === 0) return DAILY_CONCEPTS[day % DAILY_CONCEPTS.length]
+  return pool[day % pool.length]
+}
+
 export default function TrackMe() {
   const [tab, setTab] = useState<Tab>('today')
   const [targets, setTargets] = useState<InterviewTarget[]>([])
@@ -180,6 +289,12 @@ export default function TrackMe() {
   const [reminderOn, setReminderOn] = useState(false)
   const [reminderTime, setReminderTime] = useState('18:00')
   const [reminderError, setReminderError] = useState('')
+  const [questionsFilter, setQuestionsFilter] = useState('all')
+  const [knownQuestions, setKnownQuestions] = useState<Record<string, boolean>>({})
+  const filteredQuestions = questionsFilter === 'all'
+    ? TOP_QUESTIONS
+    : TOP_QUESTIONS.filter((q) => q.category === questionsFilter)
+  const knownCount = Object.values(knownQuestions).filter(Boolean).length
   const [hydrated, setHydrated] = useState(false)
 
   const [newTargetName, setNewTargetName] = useState('')
@@ -217,6 +332,12 @@ export default function TrackMe() {
         setDailyDone(JSON.parse(savedDaily))
       } catch {}
     }
+    const savedKnown = localStorage.getItem('trackmeKnown')
+    if (savedKnown) {
+      try {
+        setKnownQuestions(JSON.parse(savedKnown))
+      } catch {}
+    }
     const savedReminder = localStorage.getItem('trackmeReminder')
     if (savedReminder) {
       try {
@@ -246,6 +367,11 @@ export default function TrackMe() {
     if (!hydrated) return
     localStorage.setItem('trackmeDaily', JSON.stringify(dailyDone))
   }, [dailyDone, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    localStorage.setItem('trackmeKnown', JSON.stringify(knownQuestions))
+  }, [knownQuestions, hydrated])
 
   useEffect(() => {
     if (!hydrated) return
@@ -370,6 +496,11 @@ export default function TrackMe() {
   const overallTasksDone = WEEKLY_PLAN.reduce((acc, w) => acc + w.tasks.filter((t) => planDone[t.id]).length, 0)
   const overallTotal = WEEKLY_PLAN.reduce((acc, w) => acc + w.tasks.length, 0)
 
+  const dayIndex = Math.max(0, Math.floor((Date.now() - new Date(PLAN_START).getTime()) / 86400000))
+
+  const dailyConcept = pickDailyConcept(weekPlan.title, dayIndex)
+  const conceptPracticed = todayDone.includes('concept')
+
   const sortedTargets = [...targets].sort((a, b) => {
     if (a.status !== b.status) return a.status === 'active' ? -1 : 1
     const diff = priorityRank(a.priority) - priorityRank(b.priority)
@@ -467,15 +598,15 @@ export default function TrackMe() {
           </div>
           <nav className="mt-4">
             <div className="flex gap-1 bg-secondary p-1 rounded-xl">
-              {(['today', 'plan', 'targets'] as Tab[]).map((t) => (
+              {(['today', 'plan', 'targets', 'questions'] as Tab[]).map((t) => (
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     tab === t ? 'bg-card text-foreground shadow-sm' : 'text-muted hover:text-foreground'
                   }`}
                 >
-                  {t === 'today' ? 'Today' : t === 'plan' ? '8-Week Plan' : 'Targets'}
+                  {t === 'today' ? 'Today' : t === 'plan' ? '8-Week Plan' : t === 'targets' ? 'Targets' : 'Questions'}
                 </button>
               ))}
             </div>
@@ -529,6 +660,30 @@ export default function TrackMe() {
             </div>
 
             <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 className="text-sm font-medium text-muted uppercase tracking-wider">Today's concept question</h2>
+                <span className="text-xs font-medium px-2 py-1 rounded-full bg-secondary text-foreground">
+                  {conceptPracticed ? 'practiced' : 'answer it out loud'}
+                </span>
+              </div>
+              <p className="text-lg font-semibold text-foreground mb-1">{dailyConcept.question}</p>
+              <p className="text-xs text-muted mb-1">
+                Topic: {dailyConcept.category} · {weekPlan.title}
+              </p>
+              <p className="text-sm text-muted mb-3">{dailyConcept.why}</p>
+              <button
+                onClick={() => toggleDaily('concept')}
+                className={`px-4 py-2 rounded-lg font-medium text-sm transition-all active:scale-95 ${
+                  conceptPracticed
+                    ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                    : 'bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-200/40'
+                }`}
+              >
+                {conceptPracticed ? '✓ Practiced today' : 'I answered this'}
+              </button>
+            </div>
+
+            <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
               <h2 className="text-sm font-medium text-muted uppercase tracking-wider mb-4">This week's plan</h2>
               <div className="space-y-3">
                 {weekPlan.tasks.map((task) =>
@@ -577,8 +732,15 @@ export default function TrackMe() {
             </div>
 
             <button
-              onClick={() => setTab('plan')}
+              onClick={() => setTab('questions')}
               className="w-full py-3 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+            >
+              Most-asked questions →
+            </button>
+
+            <button
+              onClick={() => setTab('plan')}
+              className="w-full py-3 rounded-lg border border-border text-sm font-medium text-muted hover:bg-secondary transition-colors"
             >
               View the full 8-week plan →
             </button>
@@ -828,6 +990,89 @@ export default function TrackMe() {
                 </p>
               </div>
             )}
+          </div>
+        )}
+
+        {tab === 'questions' && (
+          <div className="space-y-6">
+            <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
+              <h2 className="text-lg font-bold text-foreground mb-1">Most-asked questions from top companies</h2>
+              <p className="text-sm text-muted">
+                {knownCount} of {TOP_QUESTIONS.length} marked as known. Filter by topic, then open a question to see the
+                answer outline. Mark one done once you can explain it out loud without notes.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  onClick={() => setQuestionsFilter('all')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    questionsFilter === 'all'
+                      ? 'bg-red-600 text-white'
+                      : 'bg-secondary text-foreground hover:bg-secondary/70'
+                  }`}
+                >
+                  All ({TOP_QUESTIONS.length})
+                </button>
+                {QUESTION_CATEGORIES.map((c) => {
+                  const count = TOP_QUESTIONS.filter((q) => q.category === c.value).length
+                  return (
+                    <button
+                      key={c.value}
+                      onClick={() => setQuestionsFilter(c.value)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        questionsFilter === c.value
+                          ? 'bg-red-600 text-white'
+                          : 'bg-secondary text-foreground hover:bg-secondary/70'
+                      }`}
+                    >
+                      {c.label} ({count})
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {filteredQuestions.map((q) => {
+                const isKnown = Boolean(knownQuestions[q.id])
+                return (
+                  <div key={q.id} className="bg-card rounded-xl border border-border shadow-sm p-4 md:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className={`font-semibold text-foreground ${isKnown ? 'line-through text-muted' : ''}`}>
+                          {q.question}
+                        </h3>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                          <span className="px-2 py-1 rounded-full bg-secondary text-foreground capitalize">{q.category}</span>
+                          <span className="text-muted">{q.companies.join(' · ')}</span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setKnownQuestions((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-95 ${
+                          isKnown
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                            : 'border border-border text-foreground hover:bg-secondary'
+                        }`}
+                      >
+                        {isKnown ? '✓ Known' : 'Mark known'}
+                      </button>
+                    </div>
+                    {isKnown && (
+                      <p className="mt-3 text-sm text-muted border-t border-border pt-3">{q.approach}</p>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
+              <h2 className="text-sm font-medium text-muted uppercase tracking-wider mb-2">How to use this</h2>
+              <ol className="list-decimal list-inside space-y-1 text-sm text-foreground">
+                <li>Open a question and try answering it out loud first, then read the outline.</li>
+                <li>Mark it known only when you can do that without looking.</li>
+                <li>The Today tab shows one concept question a day, matched to your current week's topic.</li>
+              </ol>
+            </div>
           </div>
         )}
       </main>

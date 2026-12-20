@@ -490,6 +490,7 @@ export default function TrackMe() {
   const todayKey = dateKey(new Date())
   const todayDone = dailyDone[todayKey] || []
   const todayDoneCount = DAILY_ITEMS.filter((item) => todayDone.includes(item.id)).length
+  const dailyPct = Math.round((todayDoneCount / DAILY_ITEMS.length) * 100)
   const week = weekNumberToday()
   const weekPlan = WEEKLY_PLAN.find((w) => w.week === week) || WEEKLY_PLAN[0]
   const weekTasksDone = weekPlan.tasks.filter((t) => planDone[t.id]).length
@@ -640,6 +641,12 @@ export default function TrackMe() {
                 <span className="text-sm font-semibold text-foreground">
                   {todayDoneCount}/{DAILY_ITEMS.length}
                 </span>
+              </div>
+              <div className="mt-4 h-2 bg-secondary rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${dailyPct === 100 ? 'bg-green-500' : 'bg-red-500'}`}
+                  style={{ width: `${dailyPct}%` }}
+                />
               </div>
               <div className="space-y-3">
                 {DAILY_ITEMS.map((item) =>

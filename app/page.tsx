@@ -150,13 +150,20 @@ export default function InterviewTracker() {
     document.documentElement.classList.toggle('dark', nextTheme === 'dark')
   }
 
+  const stats: Array<[string, number | string, string]> = [
+    ['Total Targets', targets.length, '#e73a50'],
+    ['Completed', completedCount, '#34a853'],
+    ['Active', activeCount, '#e73a50'],
+    ['Completion', `${completionPct}%`, '#1a73e8'],
+  ]
+
   const sortedTargets = [...targets].sort((a, b) => {
     if (a.status !== b.status) return a.status === 'active' ? -1 : 1
     return a.priority.localeCompare(b.priority)
   })
 
   return (
-    <div className="min-h-screen bg-background text-text transition-colors duration-300 flex flex-col">
+    <div className="min-h-screen bg-background text-foreground transition-colors duration-300 flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border py-4 px-4 md:px-8 shadow-sm">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -164,7 +171,7 @@ export default function InterviewTracker() {
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-pink-500 flex items-center justify-center shadow-lg shadow-red-200/50">
               <span className="text-white font-bold text-xs tracking-wider">L</span>
             </div>
-            <h1 className="text-xl font-bold text-text tracking-tight">TrackMe</h1>
+            <h1 className="text-xl font-bold text-foreground tracking-tight">TrackMe</h1>
           </div>
           <div className="flex items-center gap-3 ml-auto">
             <button
@@ -181,14 +188,14 @@ export default function InterviewTracker() {
       <main className="max-w-6xl mx-auto px-4 md:px-8 py-8 flex-grow">
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          {[['Total Targets', targets.length, '#e73a50'], ['Completed', completedCount, '#34a853'], ['Active', activeCount, '#e73a50'], ['Completion', `${completionPct}%`, '#1a73e8']] as const}.map(([label, value, color]) => (
+          {stats.map(([label, value, color]) => (
             <div key={label} className="bg-card p-5 rounded-xl border border-border shadow-sm">
               <p className="text-xs font-medium text-muted uppercase tracking-wider mb-2">{label}</p>
               <div className="flex items-end gap-1">
                 <span className={`text-3xl font-bold ${color === '#e73a50' ? 'text-red-600' : color === '#34a853' ? 'text-green-600' : 'text-blue-600'}`}>{value}</span>
               </div>
             </div>
-          ))
+          ))}
         </div>
 
         {/* Progress Bar */}
@@ -212,7 +219,7 @@ export default function InterviewTracker() {
             <form onSubmit={handleAddSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md">
               <input
                 type="text"
-                className="flex-1 px-4 py-3 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-text transition-all"
+                className="flex-1 px-4 py-3 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-foreground transition-all"
                 placeholder="e.g., Spark Streaming, Two Sum Java, System Design HLD"
                 value={newTargetName}
                 onChange={(e) => setNewTargetName(e.target.value)}
@@ -236,7 +243,7 @@ export default function InterviewTracker() {
                 <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
                   📋
                 </div>
-                <p className="text-lg font-medium text-text mb-2">No targets yet</p>
+                <p className="text-lg font-medium text-foreground mb-2">No targets yet</p>
                 <p className="text-muted text-sm">Add your first interview preparation target above!</p>
               </div>
             ) : (
@@ -254,7 +261,7 @@ export default function InterviewTracker() {
                         aria-label={target.status === 'completed' ? 'Mark as active' : 'Mark as completed'}
                       />
                       <div>
-                        <h3 className={`font-medium text-text ${target.status === 'completed' ? 'line-through text-muted' : ''}`}>{target.name}</h3>
+                        <h3 className={`font-medium text-foreground ${target.status === 'completed' ? 'line-through text-muted' : ''}`}>{target.name}</h3>
                         <p className="text-xs text-muted truncate">
                           {target.category.replace('-', ' ')} • {target.priority}
                           {target.targetDate ? ` • Due ${new Date(target.targetDate).toLocaleDateString()}` : ''}
@@ -308,13 +315,13 @@ export default function InterviewTracker() {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setIsModalOpen(false)}>
           <div className="bg-card rounded-xl border border-border shadow-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-text mb-4">{editingId ? 'Edit Target' : 'Add Target Details'}</h2>
+            <h2 className="text-lg font-bold text-foreground mb-4">{editingId ? 'Edit Target' : 'Add Target Details'}</h2>
             <form onSubmit={handleEditSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-muted mb-1">Target Name</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-text transition-all"
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-foreground transition-all"
                   value={editData.name}
                   onChange={(e) => setEditData({ ...editData, name: e.target.value })}
                   required
@@ -323,7 +330,7 @@ export default function InterviewTracker() {
               <div>
                 <label className="block text-xs font-medium text-muted mb-1">Category</label>
                 <select
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-text transition-all"
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-foreground transition-all"
                   value={editData.category}
                   onChange={(e) => setEditData({ ...editData, category: e.target.value })}
                 >
@@ -337,7 +344,7 @@ export default function InterviewTracker() {
               <div>
                 <label className="block text-xs font-medium text-muted mb-1">Priority</label>
                 <select
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-text transition-all"
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-foreground transition-all"
                   value={editData.priority}
                   onChange={(e) => setEditData({ ...editData, priority: e.target.value })}
                 >
@@ -352,7 +359,7 @@ export default function InterviewTracker() {
                 <label className="block text-xs font-medium text-muted mb-1">Target Date</label>
                 <input
                   type="date"
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-text transition-all"
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-foreground transition-all"
                   value={editData.targetDate}
                   onChange={(e) => setEditData({ ...editData, targetDate: e.target.value })}
                 />

@@ -952,7 +952,7 @@ export default function TrackMe() {
                     `}
                     aria-label={`Show ${cat} questions`}
                   >
-                    {cat} ({catQuestions.length} ${catQuestions.length === 1 ? 'question' : 'questions'}) {knownCount > 0 ? `(${catKnown.length} known)` : ''}
+                    {cat} ({catQuestions.length} {catQuestions.length === 1 ? 'question' : 'questions'}) {knownCount > 0 ? `(${catKnown.length} known)` : ''}
                   </button>
                 )
               })}

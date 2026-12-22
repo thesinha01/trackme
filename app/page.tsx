@@ -514,7 +514,7 @@ export default function TrackMe() {
                 <button
                   onClick={() => setTab('plan')}
                   className={`
-                    px-3 py-1 rounded-lg border border-border ${tab === 'plan' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+                    px-3 py-1 rounded-lg border border-border ${tab === 'plan' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary transition-colors'}
                   `}
                   aria-label="View plan"
                 >
@@ -523,7 +523,7 @@ export default function TrackMe() {
                 <button
                   onClick={() => setTab('targets')}
                   className={`
-                    px-3 py-1 rounded-lg border border-border ${tab === 'targets' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+                    px-3 py-1 rounded-lg border border-border ${tab === 'targets' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary transition-colors'}
                   `}
                   aria-label="View targets"
                 >
@@ -532,7 +532,7 @@ export default function TrackMe() {
                 <button
                   onClick={() => setTab('questions')}
                   className={`
-                    px-3 py-1 rounded-lg border border-border ${tab === 'questions' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+                    px-3 py-1 rounded-lg border border-border ${tab === 'questions' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary transition-colors'}
                   `}
                   aria-label="View questions"
                 >

@@ -35,13 +35,13 @@ export default function Login() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-foreground">TrackMe</h1>
-              <p className="text-xs text-muted">Your personal interview prep dashboard</p>
+              <p className="text-xs text-muted-foreground">Your personal interview prep dashboard</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-muted uppercase tracking-wider mb-1">
+              <label className="block text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
                 Username
               </label>
               <input
@@ -53,7 +53,7 @@ export default function Login() {
                 className="w-full px-4 py-3 rounded-lg border border-border bg-white/50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-foreground transition-all"
                 autoComplete="username"
               />
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Your data is stored in this browser under your username. Pick a unique name so your dashboard stays separate.
               </p>
             </div>
@@ -67,7 +67,7 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="mt-6 text-xs text-muted text-center">
+          <p className="mt-6 text-xs text-muted-foreground text-center">
             Tip: use the same username on your phone and computer to see the same data (stored per browser).
           </p>
         </div>

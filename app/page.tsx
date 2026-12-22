@@ -3,6 +3,13 @@
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
+interface ParsedSchedule {
+  week: number
+  title: string
+  focus: string
+  tasks: { text: string }[]
+}
+
 const SESSION_KEY = 'trackmeSession'
 
 interface PlanTask {
@@ -328,6 +335,9 @@ export default function TrackMe() {
   const [reminderTime, setReminderTime] = useState('18:00')
   const [reminderError, setReminderError] = useState('')
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const [parsedSchedule, setParsedSchedule] = useState<ParsedSchedule | null>(null)
+  const [isParsing, setIsParsing] = useState(false)
+  const [parseError, setParseError] = useState('')
   const [newTargetName, setNewTargetName] = useState('')
   const [newCategory, setNewCategory] = useState('spark')
   const [newPriority, setNewPriority] = useState<'high' | 'medium' | 'low'>('medium')
@@ -647,11 +657,64 @@ export default function TrackMe() {
 
         <main className="max-w-7xl mx-auto p-4">
           <header className="mb-6">
-            <h1 className="text-2xl font-semibold">My 8-Week Plan</h1>
-            <p className="text-muted-foreground text-sm">
-              Track your progress through each week of preparation
-            </p>
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-semibold">My 8-Week Plan</h1>
+                <p className="text-muted-foreground text-sm">
+                  Track your progress through each week of preparation
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    setIsParsing(true)
+                    setParseError('')
+                    try {
+                      const formData = new FormData()
+                      formData.append('image', file)
+                      const res = await fetch('/api/parse-schedule', {
+                        method: 'POST',
+                        body: formData,
+                      })
+                      const data = await res.json()
+                      if (!res.ok) throw new Error(data.error || 'Failed to parse schedule')
+                      setParsedSchedule(data)
+                    } catch (err) {
+                      setParseError(err instanceof Error ? err.message : 'Failed to parse schedule')
+                    } finally {
+                      setIsParsing(false)
+                    }
+                  }}
+                  className="px-3 py-1 rounded-lg border border-border text-sm hover:bg-secondary transition-colors"
+                  aria-label="Upload schedule image"
+                  disabled={isParsing}
+                />
+                {isParsing && <span className="text-sm text-muted-foreground">Parsing...</span>}
+              </div>
+            </div>
           </header>
+
+          {parseError && (
+            <div className="bg-red-500/10 border border-red-500/30 text-red-500 p-3 rounded-lg mb-4 text-sm">
+              {parseError}
+            </div>
+          )}
+
+          {parsedSchedule && (
+            <div className="bg-green-500/10 border border-green-500/30 text-green-500 p-3 rounded-lg mb-4 text-sm">
+              Parsed: Week {parsedSchedule.week} — {parsedSchedule.title} ({parsedSchedule.tasks.length} tasks)
+              <button
+                onClick={() => setParsedSchedule(null)}
+                className="ml-2 text-xs underline hover:text-green-400"
+              >
+                Clear
+              </button>
+            </div>
+          )}
 
           {/* Progress bar */}
           <div className="bg-card rounded-lg p-4 mb-6 shadow-sm">

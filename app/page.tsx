@@ -12,6 +12,14 @@ interface ParsedSchedule {
 
 const SESSION_KEY = 'trackmeSession'
 
+// Redirect to login if no session
+if (typeof window !== 'undefined') {
+  const session = localStorage.getItem(SESSION_KEY)
+  if (!session) {
+    window.location.href = '/login'
+  }
+}
+
 interface PlanTask {
   id: string
   text: string
@@ -581,6 +589,17 @@ export default function TrackMe() {
                 <span className="text-sm text-muted-foreground">Your 2-month interview prep tracker</span>
               </div>
               <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    localStorage.removeItem(SESSION_KEY)
+                    localStorage.removeItem('leggetCurrentUser')
+                    window.location.href = '/login'
+                  }}
+                  className="px-3 py-1 rounded-lg border border-border text-sm text-red-600 hover:bg-red-50 transition-colors"
+                  aria-label="Sign out"
+                >
+                  Sign out
+                </button>
                 <button
                   onClick={() => setTab('targets')}
                   className="px-3 py-1 rounded-lg border border-border text-sm hover:bg-secondary transition-colors"

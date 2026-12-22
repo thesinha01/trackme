@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     if (!response.ok) {
       const err = await response.text()
       console.error('OpenAI error:', err)
-      return NextResponse.json({ error: 'OpenAI API error' }, { status: 500 })
+      return NextResponse.json({ error: `OpenAI API error: ${err}` }, { status: 500 })
     }
 
     const data = await response.json()

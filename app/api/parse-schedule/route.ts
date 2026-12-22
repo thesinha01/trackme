@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { GoogleGenerativeAI } from '@google/generative-ai'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,9 +27,6 @@ export async function POST(request: Request) {
         { status: 500 }
       )
     }
-
-    const genAI = new GoogleGenerativeAI(geminiKey)
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash-001' })
 
     const prompt = `I am a software engineer preparing for technical interviews. Parse the attached image of a schedule/planner and extract the following information as valid JSON with exactly this structure:
 
@@ -62,26 +58,53 @@ export async function POST(request: Request) {
   ]
 }`
 
-    console.log('Calling Gemini API...')
-    const result = await model.generateContent([
-      { text: prompt },
-      {
-        inlineData: {
-          mimeType: file.type,
-          data: base64,
-        },
-      },
-    ])
+    console.log('Calling Gemini REST API...')
 
-    const response = await result.response
-    const content = response.text()
-    console.log('Gemini response:', content)
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                {
+                  inline_data: {
+                    mime_type: file.type,
+                    data: base64,
+                  },
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 1000,
+          },
+        }),
+      }
+    )
+
+    if (!response.ok) {
+      const errText = await response.text()
+      console.error('Gemini API error:', response.status, errText)
+      return NextResponse.json({ error: `Gemini API error (${response.status}): ${errText}` }, { status: 500 })
+    }
+
+    const data = await response.json()
+    console.log('Gemini raw response:', JSON.stringify(data))
+
+    const content = data.candidates?.[0]?.content?.parts?.[0]?.text || ''
 
     // Try to find JSON in the response
     const jsonMatch = content.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
       return NextResponse.json(
-        { error: 'No JSON found in Gemini response' },
+        { error: 'No JSON found in Gemini response', raw: content },
         { status: 500 }
       )
     }
@@ -91,7 +114,7 @@ export async function POST(request: Request) {
       parsed = JSON.parse(jsonMatch[0])
     } catch {
       return NextResponse.json(
-        { error: 'Failed to parse JSON from Gemini response' },
+        { error: 'Failed to parse JSON from Gemini response', raw: content },
         { status: 500 }
       )
     }

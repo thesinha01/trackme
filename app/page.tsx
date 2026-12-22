@@ -4,10 +4,19 @@ import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
 interface ParsedSchedule {
-  week: number
-  title: string
-  focus: string
-  tasks: { text: string }[]
+  targets: Array<{
+    id: string
+    name: string
+    category: string
+    priority: string
+    targetDate: string | null
+    status: 'active' | 'completed'
+  }>
+  javaConcepts: string[]
+  dsaTopics: string[]
+  systemDesignTopics: string[]
+  sparkTopics: string[]
+  behavioralTopics: string[]
 }
 
 const SESSION_KEY = 'trackmeSession'
@@ -774,7 +783,7 @@ export default function TrackMe() {
                       })
                       const data = await res.json()
                       if (!res.ok) throw new Error(data.error || 'Failed to parse schedule')
-                      setParsedSchedule(data)
+                      setParsedSchedule(data.parsed)
                     } catch (err) {
                       setParseError(err instanceof Error ? err.message : 'Failed to parse schedule')
                     } finally {
@@ -798,12 +807,37 @@ export default function TrackMe() {
 
           {parsedSchedule && (
             <div className="bg-green-500/10 border border-green-500/30 text-green-500 p-3 rounded-lg mb-4 text-sm">
-              Parsed: Week {parsedSchedule.week} — {parsedSchedule.title} ({parsedSchedule.tasks.length} tasks)
+              Parsed: {parsedSchedule.targets.length} targets, {parsedSchedule.javaConcepts.length} Java concepts, {parsedSchedule.dsaTopics.length} DSA topics, {parsedSchedule.systemDesignTopics.length} System Design, {parsedSchedule.sparkTopics.length} Spark, {parsedSchedule.behavioralTopics.length} Behavioral
               <button
                 onClick={() => setParsedSchedule(null)}
                 className="ml-2 text-xs underline hover:text-green-400"
               >
                 Clear
+              </button>
+              <button
+                onClick={() => {
+                  // Add parsed targets to user's target list
+                  const userKey = (key: string) => `user:${username}:${key}`
+                  const mapPriority = (p: string): 'high' | 'medium' | 'low' => {
+                    const lower = p.toLowerCase()
+                    if (lower.includes('high')) return 'high'
+                    if (lower.includes('low')) return 'low'
+                    return 'medium'
+                  }
+                  const newTargets = parsedSchedule.targets.map((t) => ({
+                    ...t,
+                    id: `t-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+                    priority: mapPriority(t.priority),
+                    createdAt: new Date().toISOString(),
+                  }))
+                  const updated = [...targets, ...newTargets]
+                  setTargets(updated)
+                  localStorage.setItem(userKey('leggetTargets'), JSON.stringify(updated))
+                  setParsedSchedule(null)
+                }}
+                className="ml-2 text-xs underline hover:text-green-400"
+              >
+                Add Targets
               </button>
             </div>
           )}

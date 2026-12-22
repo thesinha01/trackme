@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { GoogleGenerativeAI } from '@google/generative-ai'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,30 +20,19 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(await file.arrayBuffer())
     const base64 = buffer.toString('base64')
 
-    const openaiKey = process.env.OPENAI_API_KEY
-    if (!openaiKey) {
-      console.error('OPENAI_API_KEY not set')
+    const geminiKey = process.env.GEMINI_API_KEY
+    if (!geminiKey) {
+      console.error('GEMINI_API_KEY not set')
       return NextResponse.json(
-        { error: 'Server misconfigured: OpenAI API key missing' },
+        { error: 'Server misconfigured: Gemini API key missing' },
         { status: 500 }
       )
     }
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${openaiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: `I am a software engineer preparing for technical interviews. Parse the attached image of a schedule/planner and extract the following information as valid JSON with exactly this structure:
+    const genAI = new GoogleGenerativeAI(geminiKey)
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+
+    const prompt = `I am a software engineer preparing for technical interviews. Parse the attached image of a schedule/planner and extract the following information as valid JSON with exactly this structure:
 
 {
   "targets": [
@@ -63,43 +53,33 @@ export async function POST(request: Request) {
   ],
   "systemDesignTopics": [
     "string"
-  },
+  ],
   "sparkTopics": [
     "string"
   ],
   "behavioralTopics": [
     "string"
-}`,
-              },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: `data:${file.type};base64,${base64}`,
-                  detail: 'high',
-                },
-              },
-            ],
-          },
-        ],
-        temperature: 0.2,
-        max_tokens: 1000,
-      }),
-    })
+  ]
+}`
 
-    if (!response.ok) {
-      const err = await response.text()
-      console.error('OpenAI error:', err)
-      return NextResponse.json({ error: `OpenAI API error: ${err}` }, { status: 500 })
-    }
+    const result = await model.generateContent([
+      { text: prompt },
+      {
+        inlineData: {
+          mimeType: file.type,
+          data: base64,
+        },
+      },
+    ])
 
-    const data = await response.json()
-    const content = data.choices?.[0]?.message?.content || ''
+    const response = await result.response
+    const content = response.text()
 
     // Try to find JSON in the response
-    const jsonMatch = content.match(/\{[.\s\S]*\}/)
+    const jsonMatch = content.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
       return NextResponse.json(
-        { error: 'No JSON found in OpenAI response' },
+        { error: 'No JSON found in Gemini response' },
         { status: 500 }
       )
     }
@@ -109,7 +89,7 @@ export async function POST(request: Request) {
       parsed = JSON.parse(jsonMatch[0])
     } catch {
       return NextResponse.json(
-        { error: 'Failed to parse JSON from OpenAI response' },
+        { error: 'Failed to parse JSON from Gemini response' },
         { status: 500 }
       )
     }

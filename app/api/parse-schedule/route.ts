@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     }
 
     const genAI = new GoogleGenerativeAI(geminiKey)
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash-latest' })
 
     const prompt = `I am a software engineer preparing for technical interviews. Parse the attached image of a schedule/planner and extract the following information as valid JSON with exactly this structure:
 

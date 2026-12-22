@@ -62,6 +62,7 @@ export async function POST(request: Request) {
   ]
 }`
 
+    console.log('Calling Gemini API...')
     const result = await model.generateContent([
       { text: prompt },
       {
@@ -74,6 +75,7 @@ export async function POST(request: Request) {
 
     const response = await result.response
     const content = response.text()
+    console.log('Gemini response:', content)
 
     // Try to find JSON in the response
     const jsonMatch = content.match(/\{[\s\S]*\}/)
@@ -97,9 +99,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ parsed })
 
   } catch (err) {
-    console.error('Parse schedule error:', err)
+    const errorMessage = err instanceof Error ? err.message : String(err)
+    console.error('Parse schedule error:', errorMessage)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: `Internal server error: ${errorMessage}` },
       { status: 500 }
     )
   }

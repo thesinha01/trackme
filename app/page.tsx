@@ -339,6 +339,7 @@ export default function TrackMe() {
   const [isParsing, setIsParsing] = useState(false)
   const [parseError, setParseError] = useState('')
   const [newTargetName, setNewTargetName] = useState('')
+  const [showMenu, setShowMenu] = useState(false)
   const [newCategory, setNewCategory] = useState('spark')
   const [newPriority, setNewPriority] = useState<'high' | 'medium' | 'low'>('medium')
   const [newDate, setNewDate] = useState('')
@@ -456,47 +457,109 @@ export default function TrackMe() {
   }
 
   // Render navigation (shared across all tabs)
-  const renderNav = () => (
-    <nav className="border-b border-border bg-card/50 backdrop-blur">
-      <div className="max-w-7xl mx-auto px-4 py-2">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-lg font-semibold">TrackMe</span>
-            <span className="text-sm text-muted-foreground">Week {weekNumberToday()}</span>
+  // Mobile: hamburger menu that expands to show tabs
+  // Desktop: always visible tab buttons
+  const renderNav = () => {
+    const isMobile = typeof window === 'undefined' ? false : window.innerWidth < 640
+    return (
+      <nav className="border-b border-border bg-card/50 backdrop-blur">
+        <div className="max-w-7xl mx-auto px-4 py-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="text-lg font-semibold">TrackMe</span>
+              <span className="text-sm text-muted-foreground">Week {weekNumberToday()}</span>
+            </div>
+            {isMobile ? (
+              <div>
+                <button
+                  onClick={() => setShowMenu(!showMenu)}
+                  className="flex items-center gap-2 px-3 py-1 rounded-lg border border-border hover:bg-secondary transition-colors"
+                  aria-label="Open menu"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  </svg>
+                  <span className="hidden sm:inline">Close menu</span>
+                  <span className="inline sm:hidden">Menu</span>
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setTab('plan')}
+                  className={`
+                    px-3 py-1 rounded-lg border border-border ${tab === 'plan' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+                  `}
+                  aria-label="View plan"
+                >
+                  Plan
+                </button>
+                <button
+                  onClick={() => setTab('targets')}
+                  className={`
+                    px-3 py-1 rounded-lg border border-border ${tab === 'targets' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+                  `}
+                  aria-label="View targets"
+                >
+                  Targets
+                </button>
+                <button
+                  onClick={() => setTab('questions')}
+                  className={`
+                    px-3 py-1 rounded-lg border border-border ${tab === 'questions' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+                  `}
+                  aria-label="View questions"
+                >
+                  Questions
+                </button>
+              </div>
+            )}
           </div>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <button
-              onClick={() => setTab('plan')}
-              className={`
-                px-3 py-1 rounded-lg border border-border ${tab === 'plan' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
-              `}
-              aria-label="View plan"
-            >
-              Plan
-            </button>
-            <button
-              onClick={() => setTab('targets')}
-              className={`
-                px-3 py-1 rounded-lg border border-border ${tab === 'targets' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
-              `}
-              aria-label="View targets"
-            >
-              Targets
-            </button>
-            <button
-              onClick={() => setTab('questions')}
-              className={`
-                px-3 py-1 rounded-lg border border-border ${tab === 'questions' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
-              `}
-              aria-label="View questions"
-            >
-              Questions
-            </button>
-          </div>
+          {isMobile && showMenu && (
+            <div className="mt-4 flex flex-col gap-2">
+              <button
+                onClick={() => setTab('plan')}
+                className={`
+                  w-full px-4 py-2 rounded-lg border border-border ${tab === 'plan' ? 'bg-primary/10 text-primary' : 'text-primary hover:bg-secondary transition-colors'}
+                `}
+                aria-label="View plan"
+              >
+                Plan
+              </button>
+              <button
+                onClick={() => setTab('targets')}
+                className={`
+                  w-full px-4 py-2 rounded-lg border border-border ${tab === 'targets' ? 'bg-primary/10 text-primary' : 'text-primary hover:bg-secondary transition-colors'}
+                `}
+                aria-label="View targets"
+              >
+                Targets
+              </button>
+              <button
+                onClick={() => setTab('questions')}
+                className={`
+                  w-full px-4 py-2 rounded-lg border border-border ${tab === 'questions' ? 'bg-primary/10 text-primary' : 'text-primary hover:bg-secondary transition-colors'}
+                `}
+                aria-label="View questions"
+              >
+                Questions
+              </button>
+            </div>
+          )}
         </div>
-      </div>
-    </nav>
-  )
+      </nav>
+    )
+  }
 
   // === TODAY TAB ===
   if (tab === 'today') {

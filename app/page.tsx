@@ -458,39 +458,41 @@ export default function TrackMe() {
   // Render navigation (shared across all tabs)
   const renderNav = () => (
     <nav className="border-b border-border bg-card/50 backdrop-blur">
-      <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="text-lg font-semibold">TrackMe</span>
-          <span className="text-sm text-muted-foreground">Week {weekNumberToday()}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setTab('plan')}
-            className={`
-              px-3 py-1 rounded-lg border border-border ${tab === 'plan' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
-            `}
-            aria-label="View plan"
-          >
-            Plan
-          </button>
-          <button
-            onClick={() => setTab('targets')}
-            className={`
-              px-3 py-1 rounded-lg border border-border ${tab === 'targets' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
-            `}
-            aria-label="View targets"
-          >
-            Targets
-          </button>
-          <button
-            onClick={() => setTab('questions')}
-            className={`
-              px-3 py-1 rounded-lg border border-border ${tab === 'questions' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
-            `}
-            aria-label="View questions"
-          >
-            Questions
-          </button>
+      <div className="max-w-7xl mx-auto px-4 py-2">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-3">
+            <span className="text-lg font-semibold">TrackMe</span>
+            <span className="text-sm text-muted-foreground">Week {weekNumberToday()}</span>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <button
+              onClick={() => setTab('plan')}
+              className={`
+                px-3 py-1 rounded-lg border border-border ${tab === 'plan' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+              `}
+              aria-label="View plan"
+            >
+              Plan
+            </button>
+            <button
+              onClick={() => setTab('targets')}
+              className={`
+                px-3 py-1 rounded-lg border border-border ${tab === 'targets' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+              `}
+              aria-label="View targets"
+            >
+              Targets
+            </button>
+            <button
+              onClick={() => setTab('questions')}
+              className={`
+                px-3 py-1 rounded-lg border border-border ${tab === 'questions' ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-secondary transition-colors'}
+              `}
+              aria-label="View questions"
+            >
+              Questions
+            </button>
+          </div>
         </div>
       </div>
     </nav>

@@ -400,6 +400,14 @@ export default function TrackMe() {
     setHydrated(true)
   }, [username])
 
+  // Apply theme to document
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.remove('light', 'dark')
+      document.documentElement.classList.add(theme)
+    }
+  }, [theme])
+
   // Helper to open browser notifications
   const askNotificationPermission = async () => {
     if (typeof Notification === 'undefined') return
